@@ -43,7 +43,10 @@ class Config:
         """A warm-up inbox, or an outside send-only seed (key 'ext:<name>')."""
         if key in self.inboxes:
             return self.inboxes[key]
-        return self.seeds[key]
+        if key in self.seeds:
+            return self.seeds[key]
+        name = key.split(":", 1)[-1]  # an old outside seed no longer in the config (only shown in logs)
+        return Inbox(key, name, name, "")
 
     @property
     def seeds(self) -> dict[str, Inbox]:

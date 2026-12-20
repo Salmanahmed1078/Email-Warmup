@@ -265,6 +265,8 @@ class Runner:
             limit = min(cfg.hard_daily_cap, target)
         else:
             limit = cfg.raw.get("reply_daily_cap", cfg.hard_daily_cap)
+        if a["to"] not in cfg.inboxes:  # warm-up mail only goes between the warm-up inboxes
+            return self._finish(a, "skipped", "not a warm-up inbox")
         if self.paused(key, day):
             return self._finish(a, "skipped", "inbox paused")
         if self._done_today(key, day, a["kind"]) >= limit:

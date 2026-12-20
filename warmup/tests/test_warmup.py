@@ -89,3 +89,14 @@ def test_old_plan_is_topped_up_midday():
         assert len(mine) == target - (1 if key == "awais" else 0)
         assert all(clock[0] < dt.datetime.fromisoformat(a["at"]) <= CFG.at(day, CFG.work_end()) for a in mine)
     assert r.plan_day(day, clock[0]) == []  # only once
+
+
+def test_mail_only_goes_between_warmup_inboxes():
+    import csv
+    assert CFG.external_share == 0 and not CFG.seeds  # no personal or outside addresses
+    assert CFG.recipient("ext:old_seed").email == "old_seed"  # old log rows still load
+    main(["simulate", "--days", "10", "--seed", "5"])
+    mine = {i.email.lower() for i in CFG.inboxes.values()}
+    acts = list(csv.DictReader(open(CFG.data_dir / "sim" / "actions.csv")))
+    sent = [a for a in acts if a["status"] == "ok"]
+    assert sent and all(a["counterpart"].lower() in mine for a in sent)
